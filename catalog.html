@@ -494,6 +494,11 @@ select.pc-size option { background: var(--bg-3); color: var(--text-1); }
   background: rgba(38,122,68,0.16);
   border: 1px solid rgba(66,176,106,0.5);
 }
+.pc-stock--ovs {
+  color: var(--text-2);
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border-default);
+}
 .pc-stock--oos {
   color: var(--text-muted, #9a978f);
   background: rgba(255,255,255,0.04);
@@ -1263,7 +1268,7 @@ select.pc-size option { background: var(--bg-3); color: var(--text-1); }
         Per-batch certificate of analysis available on request.
         All compounds shipped as lyophilized powder, sealed under nitrogen.
       </p>
-      <p class="catalog__delivery">Ready to ship &middot; 1&ndash;2 weeks North America &mdash; allow 2&ndash;4 weeks elsewhere</p>
+      <p class="catalog__delivery">Ready to ship &middot; 1&ndash;2 weeks North America &mdash; items shipping from overseas, allow 2&ndash;4 weeks</p>
     </div>
 
     <div class="catalog-cta">
@@ -1878,12 +1883,29 @@ const US_FLAG = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="tr
      which prefills the contact form further down the page.
    Nothing here touches price. To restock, add/remove `us: true` above.
    ───────────────────────────────────────────────────────────────────────── */
+function stockBadgeFor(v) {
+  return v.us
+    ? `<span class="pc-stock pc-stock--rts">${US_FLAG}<span>Ready to ship</span></span>`
+    : `<span class="pc-stock pc-stock--ovs"><span>Ships from overseas</span></span>`;
+}
+function shipNoteFor(v, inStock) {
+  if (!inStock) return `<p class="pc-ship"><span>Out of stock. Get in touch and we&rsquo;ll
+         quote it on the next production run.</span></p>`;
+  return v.us
+    ? `<p class="pc-ship"><b>In the US warehouse &mdash; ships in 1&ndash;2 weeks</b>
+         <span>North America only. Allow 2&ndash;4 weeks elsewhere.</span></p>`
+    : `<p class="pc-ship"><b>Ships from overseas &mdash; allow 2&ndash;4 weeks</b></p>`;
+}
+
 function renderCard(p) {
-  const stocked   = p.variants.filter(v => v.us && !v.oos);
-  const inStock   = stocked.length > 0;
-  const variants  = inStock ? stocked : p.variants;   // live cards show stocked sizes only
-  const hiddenCt  = inStock ? p.variants.length - stocked.length : 0;
-  const def       = variants[0];
+  // Store reopened (Nov 2026): every size is orderable. US-warehouse sizes
+  // (`us: true`) keep the Ready-to-Ship badge; the rest ship from overseas.
+  const variants  = p.variants;
+  const orderable = variants.filter(v => !v.oos);
+  const inStock   = orderable.length > 0;
+  const anyUS     = orderable.some(v => v.us);
+  const hiddenCt  = 0;
+  const def       = orderable.find(v => v.us) || orderable[0] || variants[0];
   const defVials  = def.vials || 10;
   const priceFmt  = def.price.toLocaleString('en-US');
   const hasChoice = variants.length > 1;
@@ -1891,20 +1913,16 @@ function renderCard(p) {
   const sizeControl = hasChoice
     ? `<select class="pc-size" aria-label="Select size for ${escapeHtml(p.name)}">${
         variants.map((v, i) =>
-          `<option value="${escapeHtml(p.slug + '|' + v.mass)}" data-price="${v.price}" data-vials="${v.vials || 10}" data-mass="${escapeHtml(v.mass)}"${v.oos ? ' disabled' : ''}${i === 0 ? ' selected' : ''}>${escapeHtml(v.mass)}${v.oos ? ' — out of stock' : ''}</option>`
+          `<option value="${escapeHtml(p.slug + '|' + v.mass)}" data-price="${v.price}" data-vials="${v.vials || 10}" data-mass="${escapeHtml(v.mass)}" data-us="${v.us ? '1' : '0'}"${v.oos ? ' disabled' : ''}${v === def ? ' selected' : ''}>${escapeHtml(v.mass)}${v.oos ? ' — out of stock' : ''}</option>`
         ).join('')
       }</select>`
     : `<span>${escapeHtml(def.mass)}</span>`;
 
-  const stockBadge = inStock
-    ? `<span class="pc-stock pc-stock--rts">${US_FLAG}<span>Ready to ship</span></span>`
-    : `<span class="pc-stock pc-stock--oos">Currently unavailable</span>`;
+  const stockBadge = !inStock
+    ? `<span class="pc-stock pc-stock--oos">Currently unavailable</span>`
+    : `<span class="pc-stock-slot">${stockBadgeFor(def)}</span>`;
 
-  const shipNote = inStock
-    ? `<p class="pc-ship"><b>In the US warehouse &mdash; ships in 1&ndash;2 weeks</b>
-         <span>North America only. Allow 2&ndash;4 weeks elsewhere.</span></p>`
-    : `<p class="pc-ship"><span>Not held in the US warehouse. Get in touch and we&rsquo;ll
-         quote it on the next production run.</span></p>`;
+  const shipNote = `<div class="pc-ship-slot">${shipNoteFor(def, inStock)}</div>`;
 
   const otherSizes = hiddenCt > 0
     ? `<p class="pc-othersizes">Other sizes made to order &mdash;
@@ -1923,7 +1941,7 @@ function renderCard(p) {
         data-mass="${escapeHtml(def.mass)}">Contact us</button>`;
 
   return `
-    <article class="product-card ${inStock ? 'is-domestic' : 'is-unavailable'}">
+    <article class="product-card ${!inStock ? 'is-unavailable' : (anyUS ? 'is-domestic' : '')}">
       <div class="product-card__media">
         <img src="img/vials/${escapeHtml(p.slug)}.jpg" alt="${escapeHtml(p.name)} research vial" loading="lazy"
           onerror="this.closest('.product-card__media').style.display='none'">
@@ -2031,6 +2049,11 @@ renderJumpMenu();
     // so the prefilled enquiry names the size the visitor was actually looking at.
     const ask = card.querySelector('.pc-btn--contact.pc-ask');
     if (ask) ask.dataset.mass = opt.dataset.mass;
+    const v = { us: opt.dataset.us === '1' };
+    const badge = card.querySelector('.pc-stock-slot');
+    if (badge) badge.innerHTML = stockBadgeFor(v);
+    const ship = card.querySelector('.pc-ship-slot');
+    if (ship) ship.innerHTML = shipNoteFor(v, true);
   });
 })();
 
