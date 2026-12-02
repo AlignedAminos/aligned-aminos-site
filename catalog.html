@@ -177,24 +177,71 @@ html, body {
   box-shadow: 0 0 8px var(--ember-glow);
 }
 
-/* ===== Category jump menu ===== */
+/* ===== Catalog layout: fixed category sidebar + product grid ===== */
+.catalog__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.catalog__main { min-width: 0; }
+
+/* Sidebar (also hosts Find product + Ready-to-ship, injected by script) */
 .catalog__jump {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: -24px 0 56px;
-  padding: 16px 20px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 20px;
   background: rgba(13, 15, 18, 0.92);
   backdrop-filter: saturate(140%) blur(10px);
   -webkit-backdrop-filter: saturate(140%) blur(10px);
   border: 1px solid var(--border-default);
   border-radius: 8px;
   position: sticky;
-  top: 152px;
+  top: 172px;
   z-index: 9;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
+.side__title {
+  margin: 0 0 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-1);
+}
+.side__title::after {
+  content: '';
+  display: block;
+  width: 28px; height: 2px;
+  margin-top: 10px;
+  background: var(--color-ember);
+  border-radius: 2px;
+}
+.side__cats { display: flex; flex-direction: column; margin: 4px 0 8px; }
+.side__cat {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 9px 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--text-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: color 160ms ease;
+}
+.side__cat:hover { color: var(--text-1); }
+.side__cat.is-active { color: var(--color-ember); }
+.side__cat-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
 .catalog__jump-label {
+  margin-top: 6px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
@@ -204,7 +251,7 @@ html, body {
   white-space: nowrap;
 }
 .catalog__jump-select {
-  flex: 1;
+  width: 100%;
   appearance: none; -webkit-appearance: none; -moz-appearance: none;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -213,10 +260,10 @@ html, body {
   background: var(--bg-base);
   border: 1px solid var(--border-default);
   border-radius: 6px;
-  padding: 10px 40px 10px 14px;
+  padding: 10px 36px 10px 12px;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'><path d='M1 1L6 6L11 1' stroke='%23FF5A1F' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
   background-repeat: no-repeat;
-  background-position: right 14px center;
+  background-position: right 12px center;
   transition: border-color 160ms ease, box-shadow 200ms ease;
 }
 .catalog__jump-select:focus {
@@ -224,15 +271,36 @@ html, body {
   border-color: var(--color-ember);
   box-shadow: 0 0 0 3px var(--ember-muted);
 }
-@media (max-width: 560px) {
-  .catalog__jump { flex-direction: column; align-items: stretch; gap: 8px; }
-  .catalog__jump-select { width: 100%; }
+.catalog__jump .rts-toggle { justify-content: center; margin-top: 6px; }
+
+@media (min-width: 1024px) {
+  .catalog__layout { grid-template-columns: 240px minmax(0, 1fr); }
+  .catalog__jump { max-height: calc(100vh - 192px); overflow-y: auto; }
 }
+/* Phones/tablets: sidebar becomes a sticky bar; categories scroll sideways */
+@media (max-width: 1023px) {
+  .catalog__jump { padding: 14px; gap: 8px; }
+  .side__title { display: none; }
+  .side__cats {
+    flex-direction: row; gap: 8px; margin: 0;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .side__cats::-webkit-scrollbar { display: none; }
+  .side__cat {
+    flex: none; padding: 7px 12px; font-size: 13px;
+    border: 1px solid var(--border-default); border-radius: 999px;
+  }
+  .side__cat.is-active { border-color: var(--color-ember); }
+  .side__cat-count { display: none; }
+  .catalog__jump-label { display: none; }
+  .catalog__jump .rts-toggle { margin-top: 0; }
+}
+@media (max-width: 720px) { .catalog__jump { top: 104px; } }
 
 /* ===== Category sections ===== */
 .catalog-section {
   margin-bottom: 64px;
-  scroll-margin-top: 240px;
+  scroll-margin-top: 190px;
 }
 .catalog-section:last-child { margin-bottom: 0; }
 
@@ -268,7 +336,9 @@ html, body {
   gap: 16px;
 }
 @media (min-width: 640px)  { .catalog__grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1024px) { .catalog__grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+@media (min-width: 1024px) { .catalog__grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+#catalog-root { scroll-margin-top: 190px; }
+@media (max-width: 1023px) { .catalog-section, #catalog-root { scroll-margin-top: 330px; } }
 
 /* ===== Product card (compact) ===== */
 .product-card {
@@ -382,21 +452,45 @@ html, body {
   line-height: 1.4;
   color: var(--text-1);
 }
-select.pc-size {
+.pc-strength { margin: 12px 0 10px; }
+.pc-strength__label {
+  display: block;
+  margin: 0 0 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pc-strength__value {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 15px;
   font-weight: 600;
-  color: var(--color-ember-gold);
+  color: var(--text-1);
+  padding: 10px 12px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+select.pc-size {
+  display: block;
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
   background: var(--bg-3);
   border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  padding: 3px 22px 3px 7px;
-  margin-top: -2px;
+  border-radius: 6px;
+  padding: 10px 34px 10px 12px;
   cursor: pointer;
   -webkit-appearance: none; -moz-appearance: none; appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c8772e' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 7px center;
+  background-position: right 12px center;
+  background-size: 12px 8px;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 select.pc-size:hover,
@@ -493,11 +587,6 @@ select.pc-size option { background: var(--bg-3); color: var(--text-1); }
   color: #dcefe1;
   background: rgba(38,122,68,0.16);
   border: 1px solid rgba(66,176,106,0.5);
-}
-.pc-stock--ovs {
-  color: var(--text-2);
-  background: rgba(255,255,255,0.06);
-  border: 1px solid var(--border-default);
 }
 .pc-stock--oos {
   color: var(--text-muted, #9a978f);
@@ -1235,14 +1324,6 @@ select.pc-size option { background: var(--bg-3); color: var(--text-1); }
 
 <div class="wrap">
 
-  <!-- Category jump menu — sticky for the whole catalog page -->
-  <div class="catalog__jump">
-    <label class="catalog__jump-label" for="catalog-jump">Jump to</label>
-    <select class="catalog__jump-select" id="catalog-jump" aria-label="Jump to category">
-      <option value="">All categories</option>
-    </select>
-  </div>
-
   <!-- ===== Catalog header ===== -->
   <section class="section">
     <header class="catalog__header">
@@ -1258,8 +1339,18 @@ select.pc-size option { background: var(--bg-3); color: var(--text-1); }
       </aside>
     </header>
 
-    <!-- JS-rendered catalog sections -->
-    <div id="catalog-root"></div>
+    <div class="catalog__layout">
+      <!-- Fixed category sidebar (Find product + Ready-to-ship are added into it by script) -->
+      <aside class="catalog__jump" aria-label="Browse the catalog">
+        <p class="side__title">Browse</p>
+        <nav class="side__cats" id="catalog-cats" aria-label="Peptide categories"></nav>
+      </aside>
+
+      <div class="catalog__main">
+        <!-- JS-rendered catalog sections -->
+        <div id="catalog-root"></div>
+      </div>
+    </div>
 
     <div class="catalog__meta">
       <p class="catalog__footnote">
@@ -1267,7 +1358,7 @@ select.pc-size option { background: var(--bg-3); color: var(--text-1); }
         Per-batch certificate of analysis available on request.
         All compounds shipped as lyophilized powder, sealed under nitrogen.
       </p>
-      <p class="catalog__delivery">Ready to ship &middot; 1&ndash;2 weeks North America &mdash; items shipping from overseas, allow 2&ndash;4 weeks</p>
+      <p class="catalog__delivery">Ready to ship &middot; 1&ndash;2 weeks North America &mdash; allow 2&ndash;4 weeks elsewhere</p>
     </div>
 
     <div class="catalog-cta">
@@ -1705,27 +1796,27 @@ const PRODUCTS = [
 
   // ─── Metabolic & GLP-1 ───────────────────────────────────────────────
   { cat: 'metabolic', name: 'Tirzepatide',     slug: 'tirzepatide',              sub: 'GIP / GLP-1 dual agonist',          variants: [
-    { mass: '10 mg', price: 225 }, { mass: '15 mg', price: 265 , us: true },
-    { mass: '20 mg', price: 355 }, { mass: '30 mg', price: 530 , us: true }, { mass: '40 mg', price: 620 , us: true },
-    { mass: '50 mg', price: 840 , us: true }, { mass: '60 mg', price: 970 , us: true }, { mass: '100 mg', price: 1630 },
+    { mass: '10 mg', price: 225 }, { mass: '15 mg', price: 265 },
+    { mass: '20 mg', price: 355 }, { mass: '30 mg', price: 530 }, { mass: '40 mg', price: 620 },
+    { mass: '50 mg', price: 840 }, { mass: '60 mg', price: 970 }, { mass: '100 mg', price: 1630 },
     { mass: '120 mg', vials: 11, price: 2025 } ] },
   { cat: 'metabolic', name: 'Retatrutide',     slug: 'retatrutide',              sub: 'GLP-1 / GIP / Glucagon triple agonist', variants: [
     { mass: '10 mg', price: 355 , us: true },
-    { mass: '15 mg', price: 485 , us: true },
+    { mass: '15 mg', price: 485 },
     { mass: '20 mg', price: 620 , us: true }, { mass: '30 mg', price: 925 , us: true }, { mass: '40 mg', price: 1235 },
-    { mass: '50 mg', price: 1500 , us: true }, { mass: '60 mg', vials: 11, price: 1720 , us: true } ] },
+    { mass: '50 mg', price: 1500 }, { mass: '60 mg', vials: 11, price: 1720 } ] },
   { cat: 'metabolic', name: 'MOTS-c',          slug: 'mots-c',                   sub: 'Mitochondrial-derived peptide',     variants: [
     { mass: '10 mg', price: 330 , us: true }, { mass: '40 mg', price: 1320 , us: true } ] },
   { cat: 'metabolic', name: 'AOD-9604',        slug: 'aod-9604',                 sub: 'GH fragment 176-191',               variants: [
     { mass: '5 mg', price: 575 }, { mass: '10 mg', price: 1145 } ] },
   { cat: 'metabolic', name: '5-Amino-1MQ',     slug: '5-amino-1mq',              sub: 'Selective NNMT inhibitor',          variants: [
-    { mass: '5 mg', price: 180 }, { mass: '10 mg', price: 225 }, { mass: '50 mg', price: 460 , us: true } ] },
+    { mass: '5 mg', price: 180 }, { mass: '10 mg', price: 225 }, { mass: '50 mg', price: 460 } ] },
   { cat: 'metabolic', name: 'Semaglutide',     slug: 'semaglutide',              sub: 'GLP-1 receptor agonist',            variants: [
     { mass: '10 mg', price: 200 }, { mass: '20 mg', price: 330 }, { mass: '30 mg', price: 445 } ] },
   { cat: 'metabolic', name: 'Liraglutide',     slug: 'liraglutide',              sub: 'GLP-1 receptor agonist',            variants: [
     { mass: '5 mg', price: 420 }, { mass: '10 mg', price: 705 }, { mass: '30 mg', price: 1765 } ] },
   { cat: 'metabolic', name: 'Cagrilintide',    slug: 'cagrilintide',             sub: 'Long-acting amylin analog',         variants: [
-    { mass: '5 mg', price: 445 , us: true }, { mass: '10 mg', price: 795 , us: true }, { mass: '20 mg', price: 1545 } ] },
+    { mass: '5 mg', price: 445 }, { mass: '10 mg', price: 795 }, { mass: '20 mg', price: 1545 } ] },
   { cat: 'metabolic', name: 'CagriSema',       slug: 'cagrisema',                sub: 'Cagrilintide + semaglutide blend',  variants: [
     { mass: '10 mg', price: 620 } ] },
   { cat: 'metabolic', name: 'Mazdutide',       slug: 'mazdutide',                sub: 'GLP-1 / glucagon dual agonist',     variants: [
@@ -1733,7 +1824,7 @@ const PRODUCTS = [
   { cat: 'metabolic', name: 'Survodutide',     slug: 'survodutide',              sub: 'GLP-1 / glucagon dual agonist',     variants: [
     { mass: '10 mg', price: 1500 } ] },
   { cat: 'recovery',  name: 'BPC-157',         slug: 'bpc-157',                  sub: 'Body Protection Compound',          variants: [
-    { mass: '5 mg', price: 180 , us: true }, { mass: '10 mg', price: 275 , us: true }, { mass: '20 mg', price: 530 , us: true } ] },
+    { mass: '5 mg', price: 180 }, { mass: '10 mg', price: 275 , us: true }, { mass: '20 mg', price: 530 , us: true } ] },
   { cat: 'recovery',  name: 'TB-500',          slug: 'tb-500',                   sub: 'Thymosin Beta-4 (full-length)',     variants: [
     { mass: '5 mg', price: 445 , us: true }, { mass: '10 mg', price: 840 , us: true }, { mass: '20 mg', price: 1630 } ] },
   { cat: 'recovery',  name: 'KPV',             slug: 'kpv',                      sub: 'Lysine-Proline-Valine tripeptide',  variants: [
@@ -1745,15 +1836,15 @@ const PRODUCTS = [
   { cat: 'recovery',  name: 'GLOW',            slug: 'glow',                     sub: 'BPC-157 + GHK-Cu + TB-500',         variants: [
     { mass: '70 mg', price: 1015 , us: true } ] },
   { cat: 'recovery',  name: 'KLOW',            slug: 'klow',                     sub: 'GLOW + KPV',                        variants: [
-    { mass: '80 mg', price: 1100 , us: true } ] },
+    { mass: '80 mg', price: 1100 } ] },
   { cat: 'gh-axis',   name: 'IGF-1 LR3',       slug: 'igf-1-lr3',                sub: 'Long arginine-3 IGF-1 analog',      variants: [
     { mass: '0.1 mg', price: 225 , us: true }, { mass: '1 mg', price: 1100 , us: true } ] },
   { cat: 'gh-axis',   name: 'Ipamorelin',      slug: 'ipamorelin',               sub: 'Selective GH secretagogue',         variants: [
-    { mass: '5 mg', price: 225 , us: true }, { mass: '10 mg', price: 360 } ] },
+    { mass: '5 mg', price: 225 }, { mass: '10 mg', price: 360 , us: true } ] },
   { cat: 'gh-axis',   name: 'CJC-1295 + IPA',  slug: 'cjc-1295-ipamorelin-blend',sub: 'GHRH analog + ghrelin mimetic',     variants: [
-    { mass: '10 mg', price: 510 , us: true }, { mass: '20 mg', price: 1015 } ] },
+    { mass: '10 mg', price: 510 , us: true }, { mass: '20 mg', price: 1015 , us: true } ] },
   { cat: 'gh-axis',   name: 'Tesamorelin',     slug: 'tesamorelin',              sub: 'GHRH analog',                       variants: [
-    { mass: '5 mg', price: 575 , us: true }, { mass: '10 mg', price: 1060 , us: true }, { mass: '20 mg', price: 2025 } ] },
+    { mass: '5 mg', price: 575 , us: true }, { mass: '10 mg', price: 1060 }, { mass: '20 mg', price: 2025 } ] },
   { cat: 'gh-axis',   name: 'Sermorelin',      slug: 'sermorelin',               sub: 'GHRH (1-29) analog',                variants: [
     { mass: '5 mg', price: 420 }, { mass: '10 mg', price: 795 } ] },
   { cat: 'gh-axis',   name: 'HCG',             slug: 'hcg',                      sub: 'Human Chorionic Gonadotropin',      variants: [
@@ -1763,7 +1854,7 @@ const PRODUCTS = [
   { cat: 'gh-axis',   name: 'CJC-1295 (DAC)',  slug: 'cjc-1295-dac',             sub: 'GHRH analog with DAC',              variants: [
     { mass: '5 mg', price: 1015 , us: true }, { mass: '10 mg', vials: 11, price: 1850 } ] },
   { cat: 'gh-axis',   name: 'Tesamorelin + IPA', slug: 'tesamorelin-ipamorelin-blend', sub: 'GHRH analog + ghrelin mimetic', variants: [
-    { mass: '18 mg', price: 1365 , us: true } ] },
+    { mass: '18 mg', price: 1365 } ] },
   { cat: 'gh-axis',   name: 'GHRP-6',          slug: 'ghrp-6',                   sub: 'GH-releasing peptide-6',            variants: [
     { mass: '5 mg', price: 155 }, { mass: '10 mg', price: 310 } ] },
   { cat: 'gh-axis',   name: 'Hexarelin',       slug: 'hexarelin',                sub: 'GH secretagogue (GHRP class)',      variants: [
@@ -1791,7 +1882,7 @@ const PRODUCTS = [
   { cat: 'longevity', name: 'AHK-Cu',          slug: 'ahk-cu',                   sub: 'Copper tripeptide (AHK-Cu)',        variants: [
     { mass: '100 mg', price: 330 } ] },
   { cat: 'longevity', name: 'NAD+',            slug: 'nad-plus',                 sub: 'Nicotinamide adenine dinucleotide', variants: [
-    { mass: '500 mg', price: 355 , us: true }, { mass: '1000 mg', price: 530 , us: true } ] },
+    { mass: '500 mg', price: 355 , us: true }, { mass: '1000 mg', price: 530 } ] },
   { cat: 'longevity', name: 'Testagen',        slug: 'testagen',                 sub: 'Peptide bioregulator',              variants: [
     { mass: '20 mg', price: 575 } ] },
   { cat: 'longevity', name: 'Thymalin',        slug: 'thymalin',                 sub: 'Thymic peptide preparation',        variants: [
@@ -1821,7 +1912,7 @@ const PRODUCTS = [
 
   // ─── Hormones, Sexual Health & Misc ──────────────────────────────────
   { cat: 'misc',      name: 'Thymosin Alpha-1',slug: 'thymosin-alpha-1',         sub: 'Synthetic immune-modulating peptide', variants: [
-    { mass: '5 mg', price: 530 }, { mass: '10 mg', price: 1015 , us: true } ] },
+    { mass: '5 mg', price: 530 }, { mass: '10 mg', price: 1015 } ] },
   { cat: 'misc',      name: 'VIP',             slug: 'vip',                      sub: 'Vasoactive intestinal peptide',     variants: [
     { mass: '5 mg', price: 445 }, { mass: '10 mg', price: 840 } ] },
   { cat: 'misc',      name: 'PNC-27',          slug: 'pnc-27',                   sub: 'p53-derived chimeric peptide',      variants: [
@@ -1829,13 +1920,13 @@ const PRODUCTS = [
   { cat: 'misc',      name: 'Teriparatide',    slug: 'teriparatide',             sub: 'Recombinant PTH (1-34)',            variants: [
     { mass: '10 mg', price: 1235 } ] },
   { cat: 'misc',      name: 'PT-141',          slug: 'pt-141',                   sub: 'Bremelanotide, melanocortin agonist',variants: [
-    { mass: '10 mg', price: 330 } ] },
+    { mass: '10 mg', price: 330 , us: true } ] },
   { cat: 'misc',      name: 'Melanotan-II',    slug: 'melanotan-ii',             sub: 'Synthetic alpha-MSH analog',        variants: [
     { mass: '10 mg', price: 290 , us: true } ] },
   { cat: 'misc',      name: 'B12',             slug: 'b12-methylcobalamin',      sub: 'Methylcobalamin',                   variants: [
     { mass: '10 ml', price: 205 } ] },
   { cat: 'misc',      name: 'KissPeptin-10',   slug: 'kisspeptin-10',            sub: 'Kisspeptin-derived decapeptide',    variants: [
-    { mass: '5 mg', price: 265 }, { mass: '10 mg', price: 485 , us: true } ] },
+    { mass: '5 mg', price: 265 }, { mass: '10 mg', price: 485 } ] },
   { cat: 'misc',      name: 'Melanotan-1',     slug: 'melanotan-1',              sub: 'Afamelanotide, alpha-MSH analog',   variants: [
     { mass: '5 mg', price: 290 } ] },
 
@@ -1851,7 +1942,7 @@ const PRODUCTS = [
 
   // ─── Accessories ─────────────────────────────────────────────────────
   { cat: 'accessory', name: 'BAC Water',       slug: 'bac-water',                sub: 'Bacteriostatic water for reconstitution', needsCompanion: true, variants: [
-    { mass: '3 ml', price: 20 , us: true }, { mass: '10 ml', vials: 11, price: 25 , us: true } ] },
+    { mass: '3 ml', price: 20 , us: true }, { mass: '10 ml', vials: 11, price: 25 } ] },
 ];
 
 /* ═════════════════════════════════════════════════════════════════════════
@@ -1882,46 +1973,38 @@ const US_FLAG = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="tr
      which prefills the contact form further down the page.
    Nothing here touches price. To restock, add/remove `us: true` above.
    ───────────────────────────────────────────────────────────────────────── */
-function stockBadgeFor(v) {
-  return v.us
-    ? `<span class="pc-stock pc-stock--rts">${US_FLAG}<span>Ready to ship</span></span>`
-    : `<span class="pc-stock pc-stock--ovs"><span>Ships from overseas</span></span>`;
-}
-function shipNoteFor(v, inStock) {
-  if (!inStock) return `<p class="pc-ship"><span>Out of stock. Get in touch and we&rsquo;ll
-         quote it on the next production run.</span></p>`;
-  return v.us
-    ? `<p class="pc-ship"><b>In the US warehouse &mdash; ships in 1&ndash;2 weeks</b>
-         <span>North America only. Allow 2&ndash;4 weeks elsewhere.</span></p>`
-    : `<p class="pc-ship"><b>Ships from overseas &mdash; allow 2&ndash;4 weeks</b></p>`;
-}
-
 function renderCard(p) {
-  // Store reopened (Nov 2026): every size is orderable. US-warehouse sizes
-  // (`us: true`) keep the Ready-to-Ship badge; the rest ship from overseas.
-  const variants  = p.variants;
-  const orderable = variants.filter(v => !v.oos);
-  const inStock   = orderable.length > 0;
-  const anyUS     = orderable.some(v => v.us);
-  const hiddenCt  = 0;
-  const def       = orderable.find(v => v.us) || orderable[0] || variants[0];
+  const stocked   = p.variants.filter(v => v.us && !v.oos);
+  const inStock   = stocked.length > 0;
+  const variants  = inStock ? stocked : p.variants;   // live cards show stocked sizes only
+  const hiddenCt  = inStock ? p.variants.length - stocked.length : 0;
+  const def       = variants[0];
   const defVials  = def.vials || 10;
   const priceFmt  = def.price.toLocaleString('en-US');
   const hasChoice = variants.length > 1;
 
+  const sizeId = `size-${p.slug}`;
   const sizeControl = hasChoice
-    ? `<select class="pc-size" aria-label="Select size for ${escapeHtml(p.name)}">${
+    ? `<select class="pc-size" id="${escapeHtml(sizeId)}">${
         variants.map((v, i) =>
-          `<option value="${escapeHtml(p.slug + '|' + v.mass)}" data-price="${v.price}" data-vials="${v.vials || 10}" data-mass="${escapeHtml(v.mass)}" data-us="${v.us ? '1' : '0'}"${v.oos ? ' disabled' : ''}${v === def ? ' selected' : ''}>${escapeHtml(v.mass)}${v.oos ? ' — out of stock' : ''}</option>`
+          `<option value="${escapeHtml(p.slug + '|' + v.mass)}" data-price="${v.price}" data-vials="${v.vials || 10}" data-mass="${escapeHtml(v.mass)}"${v.oos ? ' disabled' : ''}${i === 0 ? ' selected' : ''}>${escapeHtml(v.mass)}${v.oos ? ' — out of stock' : ''}</option>`
         ).join('')
       }</select>`
-    : `<span>${escapeHtml(def.mass)}</span>`;
+    : `<span class="pc-strength__value">${escapeHtml(def.mass)}</span>`;
+  const strength = `<div class="pc-strength">
+          <label class="pc-strength__label"${hasChoice ? ` for="${escapeHtml(sizeId)}"` : ''}>Strength</label>
+          ${sizeControl}
+        </div>`;
 
-  const stockBadge = !inStock
-    ? `<span class="pc-stock pc-stock--oos">Currently unavailable</span>`
-    : `<span class="pc-stock-slot">${stockBadgeFor(def)}</span>`;
+  const stockBadge = inStock
+    ? `<span class="pc-stock pc-stock--rts">${US_FLAG}<span>Ready to ship</span></span>`
+    : `<span class="pc-stock pc-stock--oos">Currently unavailable</span>`;
 
-  const shipNote = `<div class="pc-ship-slot">${shipNoteFor(def, inStock)}</div>`;
+  const shipNote = inStock
+    ? `<p class="pc-ship"><b>In the US warehouse &mdash; ships in 1&ndash;2 weeks</b>
+         <span>North America only. Allow 2&ndash;4 weeks elsewhere.</span></p>`
+    : `<p class="pc-ship"><span>Not held in the US warehouse. Get in touch and we&rsquo;ll
+         quote it on the next production run.</span></p>`;
 
   const otherSizes = hiddenCt > 0
     ? `<p class="pc-othersizes">Other sizes made to order &mdash;
@@ -1940,7 +2023,7 @@ function renderCard(p) {
         data-mass="${escapeHtml(def.mass)}">Contact us</button>`;
 
   return `
-    <article class="product-card ${!inStock ? 'is-unavailable' : (anyUS ? 'is-domestic' : '')}">
+    <article class="product-card ${inStock ? 'is-domestic' : 'is-unavailable'}">
       <div class="product-card__media">
         <img src="img/vials/${escapeHtml(p.slug)}.jpg" alt="${escapeHtml(p.name)} research vial" loading="lazy"
           onerror="this.closest('.product-card__media').style.display='none'">
@@ -1952,8 +2035,8 @@ function renderCard(p) {
         <h3 class="product-card__title">${escapeHtml(p.name)}</h3>
         ${stockBadge}
         <p class="product-card__subtitle">${escapeHtml(p.sub)}</p>
+        ${strength}
         <dl class="product-card__specs">
-          <div><dt>Per vial</dt><dd>${sizeControl}</dd></div>
           <div><dt>Box</dt><dd class="pc-vials">${defVials} vials</dd></div>
         </dl>
         ${shipNote}
@@ -2000,24 +2083,53 @@ function renderCatalog() {
 }
 
 function renderJumpMenu() {
-  const sel = document.getElementById('catalog-jump');
-  if (!sel) return;
+  const nav = document.getElementById('catalog-cats');
+  if (!nav) return;
 
-  CATEGORIES.forEach(cat => {
-    if (!PRODUCTS.some(p => p.cat === cat.id)) return;
-    const opt = document.createElement('option');
-    opt.value = `cat-${cat.id}`;
-    opt.textContent = cat.name;
-    sel.appendChild(opt);
+  const cats = CATEGORIES.filter(cat => PRODUCTS.some(p => p.cat === cat.id));
+  nav.innerHTML = `<a class="side__cat is-active" href="#catalog-root" data-target="catalog-root">All products<span class="side__cat-count">${PRODUCTS.length}</span></a>` +
+    cats.map(cat => {
+      const n = PRODUCTS.filter(p => p.cat === cat.id).length;
+      return `<a class="side__cat" href="#cat-${escapeHtml(cat.id)}" data-target="cat-${escapeHtml(cat.id)}">${escapeHtml(cat.name)}<span class="side__cat-count">${n}</span></a>`;
+    }).join('');
+
+  const links = [...nav.querySelectorAll('.side__cat')];
+  const setActive = (id) => {
+    links.forEach(a => a.classList.toggle('is-active', a.dataset.target === id));
+    const on = links.find(a => a.dataset.target === id);
+    if (on && nav.scrollWidth > nav.clientWidth) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+
+  nav.addEventListener('click', (e) => {
+    const a = e.target.closest('.side__cat');
+    if (!a) return;
+    e.preventDefault();
+    const target = document.getElementById(a.dataset.target);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Product images load as the page scrolls and can shift it; re-align once settled.
+      const fix = () => {
+        const want = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        if (Math.abs(target.getBoundingClientRect().top - want) > 6) target.scrollIntoView({ block: 'start' });
+      };
+      setTimeout(fix, 900); setTimeout(fix, 1800);
+    }
+    setActive(a.dataset.target);
   });
 
-  sel.addEventListener('change', (e) => {
-    const id = e.target.value;
-    if (!id) return;
-    const target = document.getElementById(id);
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    e.target.value = '';
-  });
+  // Highlight the category currently on screen
+  const sections = [...document.querySelectorAll('.catalog-section')];
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const line = (sections[0] ? parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 190 : 190) + 40;
+    let current = 'catalog-root';
+    for (const sec of sections) {
+      if (sec.offsetParent !== null && sec.getBoundingClientRect().top <= line) current = sec.id;
+    }
+    setActive(current);
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 }
 
 renderCatalog();
@@ -2048,11 +2160,6 @@ renderJumpMenu();
     // so the prefilled enquiry names the size the visitor was actually looking at.
     const ask = card.querySelector('.pc-btn--contact.pc-ask');
     if (ask) ask.dataset.mass = opt.dataset.mass;
-    const v = { us: opt.dataset.us === '1' };
-    const badge = card.querySelector('.pc-stock-slot');
-    if (badge) badge.innerHTML = stockBadgeFor(v);
-    const ship = card.querySelector('.pc-ship-slot');
-    if (ship) ship.innerHTML = shipNoteFor(v, true);
   });
 })();
 
