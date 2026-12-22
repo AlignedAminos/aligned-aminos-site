@@ -1,25 +1,25 @@
 /* ==========================================================================
    Aligned Aminos — top banner + catalog "Ready to Ship"
-   1) Columbus Day BOGO banner — renders ONLY inside the window below.
+   1) End of Year sale banner — renders ONLY inside the window below.
    2) Catalog-only Ready-to-Ship badge + filter.
    CUTOFF MUST match SALE_CUTOFF in cart.js
-   (2026-10-14T04:00:00Z = end of Tue Oct 13, midnight ET).
+   (2027-01-01T04:59:00Z = 11:59 PM EST, Thu Dec 31, 2026).
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  // Columbus Day BOGO window (CUTOFF must match cart.js SALE_CUTOFF).
-  var START  = new Date('2026-10-10T00:00:00Z'); // already open at deploy
-  var CUTOFF = new Date('2026-10-14T04:00:00Z'); // end of Tue Oct 13, midnight ET
+  // End of Year sale window (CUTOFF must match cart.js SALE_CUTOFF).
+  var START  = new Date('2026-12-20T00:00:00Z'); // already open at deploy
+  var CUTOFF = new Date('2027-01-01T04:59:00Z'); // 11:59 PM EST, Thu Dec 31
   var now = new Date();
   if (now < START || now >= CUTOFF) return;   // outside the window: render nothing
 
   var SEGMENTS = [
-    '<strong>COLUMBUS DAY SALE</strong>',
-    '<strong>Buy one, get one 40% off</strong>',
-    'Add an athlete code &mdash; 2nd box 50% off',
-    'Equal or lesser value &middot; Ends Tue Oct 13',
+    '<strong>END OF YEAR SALE</strong>',
+    '<strong>40% off everything</strong>',
+    'Add a code &mdash; 50% off',
+    'Ends Dec 31, 11:59 PM EST',
     'Research use only'
   ];
 
@@ -58,7 +58,7 @@
     bar.className = 'aa-ticker';
     bar.href = 'catalog.html';
     bar.setAttribute('aria-label',
-      'Columbus Day sale: buy one, get one of equal or lesser value 40% off, or 50% off with an athlete code. Ends Tuesday October 13. Research use only. Shop the catalog.');
+      'End of Year sale: 40% off everything, or 50% off with a code. Ends December 31 at 11:59 PM Eastern. Research use only. Shop the catalog.');
     var track = document.createElement('span');
     track.className = 'aa-ticker__track';
     track.setAttribute('aria-hidden', 'true');
