@@ -11,7 +11,7 @@
 
   // End of Year sale window (CUTOFF must match cart.js SALE_CUTOFF).
   var START  = new Date('2026-12-20T00:00:00Z'); // already open at deploy
-  var CUTOFF = new Date('2027-01-01T04:59:00Z'); // 11:59 PM EST, Thu Dec 31
+  var CUTOFF = new Date('2026-12-30T02:00:00Z'); // ended early by owner (was Dec 31)
   var now = new Date();
   if (now < START || now >= CUTOFF) return;   // outside the window: render nothing
 
