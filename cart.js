@@ -36,7 +36,7 @@
   // MUST MATCH CUTOFF in sale-banner.js.
   // TO END THE SALE EARLY: move SALE_CUTOFF into the past (both files).
   const SALE_NAME    = 'End of Year';
-  const SALE_CUTOFF  = new Date('2027-01-01T04:59:00Z');
+  const SALE_CUTOFF  = new Date('2026-12-30T02:00:00Z'); // ended early by owner
   const SALE_ACTIVE  = new Date() < SALE_CUTOFF;
   const SALE_BASE    = 0.40;  // automatic, sitewide
   const SALE_CODE    = 0.10;  // extra with any valid code during the sale
